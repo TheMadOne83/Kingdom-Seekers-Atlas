@@ -1,1 +1,627 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingdom Seekers Galactic Atlas</title>
+<link rel="icon" type="image/png" href="IMG_3283.png">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --orange: #EA9747;
+  --blue: #4169E1;
+  --panel: #15223b;
+  --muted: #a9b9d9;
+}
+
+body {
+  margin: 0;
+  background: #0b1120;
+  color: #eef2ff;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  text-align: center;
+  padding: 32px 15px;
+  background: #142b60;
+  border-bottom: 3px solid var(--orange);
+}
+
+.emblem {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+h1 {
+  color: var(--orange);
+  font-size: 34px;
+  letter-spacing: 4px;
+  line-height: 1.2;
+}
+
+h2, h3 {
+  color: var(--orange);
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  background: #111b30;
+}
+
+nav a, button {
+  border: 1px solid #344c72;
+  border-radius: 7px;
+  padding: 10px 14px;
+  color: #eef2ff;
+  background: var(--panel);
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat, .panel {
+  background: var(--panel);
+  border: 1px solid #344c72;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.stat {
+  text-align: center;
+  color: var(--muted);
+}
+
+.stat strong {
+  display: block;
+  font-size: 30px;
+  color: var(--orange);
+}
+
+.panel {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+section {
+  margin-top: 36px;
+  scroll-margin-top: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  background: var(--panel);
+  color: white;
+  border: 1px solid #526b91;
+  border-radius: 8px;
+  font-size: 16px;
+  margin-bottom: 18px;
+}
+
+details {
+  padding: 12px 0;
+  border-bottom: 1px solid #344c72;
+}
+
+summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.address {
+  font-family: monospace;
+  color: var(--orange);
+  overflow-wrap: anywhere;
+}
+
+.warning { color: #ffc46b; }
+.muted { color: var(--muted); }
+.green { color: #80dba2; }
+.purple { color: #c4a1ff; }
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  border-top: 1px solid #344c72;
+  font-size: 13px;
+}
+
+@media(max-width:480px) {
+  h1 { font-size: 30px; }
+  .stat { padding: 12px 5px; }
+  .stat strong { font-size: 27px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img class="emblem"
+       src="IMG_3283.png"
+       alt="Kingdom Seekers Official Emblem">
+
+  <h1>KINGDOM<br>SEEKERS</h1>
+
+  <div class="subtitle">
+    DEPARTMENT OF GALACTIC CARTOGRAPHY
+    <br>Independent Galactic Atlas
+    <br>450 · 83
+  </div>
+</header>
+
+<nav>
+  <a href="#headquarters">Headquarters</a>
+  <a href="#systems">Star Systems</a>
+  <a href="#bases">Bases</a>
+  <a href="#landmarks">Landmarks</a>
+  <a href="#protocol">Protocol</a>
+</nav>
+
+<main>
+
+<div class="stats" id="statistics"></div>
+
+<section id="headquarters">
+  <h2>Capital Territory</h2>
+
+  <div class="panel">
+    <h3>MADCITY 450</h3>
+    <p>Official headquarters of Kingdom Seekers.</p>
+
+    <p>
+      Galaxy: Maupenzhay<br>
+      Region: Espodiwe Cloud<br>
+      System: Kawanisa III<br>
+      Planet: Wadens Sigma<br>
+      Environment: Dead Planet
+    </p>
+
+    <p>Galactic coordinates:</p>
+    <p class="address">0BA1:007E:0584:011A</p>
+    <button onclick="copyText('0BA1:007E:0584:011A')">
+      Copy galactic coordinates
+    </button>
+
+    <p>Surface coordinates:</p>
+    <p class="address">+60.92, -82.98</p>
+    <button onclick="copyText('+60.92, -82.98')">
+      Copy surface coordinates
+    </button>
+
+    <p class="warning">
+      High Sentinel activity.
+    </p>
+  </div>
+</section>
+
+<section id="systems">
+  <h2>Public Star System Registry</h2>
+
+  <input id="search"
+         placeholder="Search systems, planets or resources..."
+         oninput="renderSystems()">
+
+  <div id="systemRegistry"></div>
+</section>
+
+<section id="bases">
+  <h2>Public Infrastructure</h2>
+
+  <div class="panel">
+    <h3>MADCITY 450</h3>
+    <p>Capital headquarters and community reception.</p>
+    <p class="muted">Wadens Sigma · Kawanisa III</p>
+  </div>
+
+  <div class="panel">
+    <h3>The Cradle</h3>
+
+    <p>
+      Established December 17, 2026.
+      Living Ship development sanctuary
+      founded during Operation Genesis.
+    </p>
+
+    <p class="muted">
+      Muscont E40 · Kokaya-Dodels
+    </p>
+
+    <p>
+      Infrastructure:<br>
+      • Entrance module<br>
+      • Waiting room and lounge<br>
+      • Two-storey teleporter and power facility<br>
+      • 16 batteries<br>
+      • Solar power system<br>
+      • One landing pad
+    </p>
+
+    <p>Planet portal address:</p>
+    <p class="address">1412FFD853A2</p>
+    <button onclick="copyText('1412FFD853A2')">
+      Copy portal address
+    </button>
+
+    <p class="warning">
+      Purple star system.
+      Access may require additional progression.
+    </p>
+
+    <p class="muted">
+      Exact base surface coordinates pending.
+    </p>
+  </div>
+</section>
+
+<section id="landmarks">
+  <h2>Archaeological Registry</h2>
+
+  <div class="panel">
+    <h3>Ancient Monolith</h3>
+    <p>
+      Nuseaford Major<br>
+      Kawanisa III<br>
+      Maupenzhay Galaxy
+    </p>
+
+    <p>Portal address:</p>
+    <p class="address">311AFFD853A2</p>
+    <button onclick="copyText('311AFFD853A2')">
+      Copy portal address
+    </button>
+
+    <p>Landmark surface reference:</p>
+    <p class="address">-49.67, +177.93</p>
+    <button onclick="copyText('-49.67, +177.93')">
+      Copy landmark coordinates
+    </button>
+
+    <p class="green">
+      Surface location recorded atop the monument.
+    </p>
+  </div>
+</section>
+
+<section id="protocol">
+  <h2>Cartographic Protocol</h2>
+
+  <div class="panel">
+    <p>
+      Kingdom Seekers maintains an independent
+      survey of the No Man's Sky universe.
+    </p>
+
+    <p>
+      Published records are based on direct
+      observations, discovery screens, signal
+      boosters and portal glyph photographs.
+    </p>
+
+    <p>
+      Coordinates and portal addresses are
+      cross-checked when both are available.
+      Unknown information remains marked as pending.
+    </p>
+
+    <p>
+      Unmeasured orbital positions and distances
+      are not presented as verified cartography.
+    </p>
+
+    <p>
+      This website contains approved public
+      exploration records only.
+    </p>
+
+    <button onclick="downloadDatabase()">
+      Download Public Database
+    </button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  KINGDOM SEEKERS<br>
+  Department of Galactic Cartography<br>
+  Established by MadOne83_<br>
+  Galactic Atlas v0.4 — Public Edition<br>
+  Independent fan project · No Man's Sky
+</footer>
+
+<script>
+
+const systems = [
+  {
+    name: "Kawanisa III",
+    galaxy: "Maupenzhay",
+    region: "Espodiwe Cloud",
+    address: "0BA1:007E:0584:011A",
+    star: "Green",
+    species: "Gek",
+    economy: "Scientific",
+    conflict: "Peaceful",
+    bodies: [
+      {
+        name: "Wadens Sigma",
+        type: "Dead Planet",
+        kind: "Planet",
+        resources: "Emeril, Rusted Metal, Silver",
+        sentinels: "High activity",
+        weather: "Eerily Calm",
+        base: "MADCITY 450"
+      },
+      {
+        name: "Pilym Minor",
+        type: "Toxic Planet",
+        kind: "Planet",
+        resources: "Fungal Mold, Emeril, Ammonia, Cobalt",
+        sentinels: "Not confirmed"
+      },
+      {
+        name: "Nuseaford Major",
+        type: "Barren Moon",
+        kind: "Moon",
+        resources: "Cactus Flesh, Emeril, Pyrite, Silver",
+        sentinels: "Observant",
+        weather: "Ceaseless Drought",
+        portal: "311AFFD853A2"
+      },
+      {
+        name: "Oezenu Gamma",
+        type: "Charred Moon",
+        kind: "Moon",
+        resources: "Solanium, Salvageable Scrap, Emeril, Phosphorus, Silver",
+        sentinels: "Aggressive"
+      }
+    ]
+  },
+  {
+    name: "Kokaya-Dodels",
+    galaxy: "Maupenzhay",
+    region: "Espodiwe Cloud (provisional)",
+    address: "0BA1:007E:0584:0412",
+    star: "Purple",
+    species: "Korvax",
+    economy: "Pending confirmation",
+    conflict: "Level 3",
+    bodies: [
+      {
+        name: "Muscont E40",
+        type: "Planetary Anomaly",
+        kind: "Planet",
+        resources: "Activated Quartzite, Phosphorus, Sodium",
+        sentinels: "Frequent",
+        weather: "Burning Crimson",
+        hazard: "Vile Brood detected",
+        portal: "1412FFD853A2",
+        base: "The Cradle"
+      },
+      {
+        name: "Eans Minor",
+        type: "Dead Planet",
+        kind: "Planet",
+        resources: "Quartzite, Rusted Metal, Silver",
+        sentinels: "High activity"
+      },
+      {
+        name: "Stboul III",
+        type: "Lifeless Moon",
+        kind: "Moon",
+        resources: "Quartzite, Rusted Metal, Cobalt",
+        sentinels: "Not confirmed"
+      },
+      {
+        name: "Inslo Sigma",
+        type: "Planetary Anomaly",
+        kind: "Planet",
+        resources: "Activated Quartzite, Ammonia, Magnetized Ferrite",
+        sentinels: "Not confirmed"
+      },
+      {
+        name: "Roinezad",
+        type: "[REDACTED] Planet",
+        kind: "Planet",
+        resources: "Quartzite, Phosphorus, Sodium",
+        sentinels: "Dissonance detected"
+      },
+      {
+        name: "Jiya 43/E6",
+        type: "Torrid Planet",
+        kind: "Planet",
+        resources: "Solanium, Quartzite, Phosphorus, Cobalt",
+        sentinels: "High activity"
+      }
+    ]
+  }
+];
+
+const bases = [
+  {
+    name: "MADCITY 450",
+    system: "Kawanisa III",
+    planet: "Wadens Sigma",
+    latitude: 60.92,
+    longitude: -82.98,
+    purpose: "Headquarters"
+  },
+  {
+    name: "The Cradle",
+    system: "Kokaya-Dodels",
+    planet: "Muscont E40",
+    latitude: null,
+    longitude: null,
+    purpose: "Living Ship development",
+    batteries: 16,
+    landingPads: 1,
+    prefabModules: 4
+  }
+];
+
+const landmarks = [
+  {
+    name: "Ancient Monolith",
+    system: "Kawanisa III",
+    planet: "Nuseaford Major",
+    portal: "311AFFD853A2",
+    latitude: -49.67,
+    longitude: 177.93
+  }
+];
+
+function renderStatistics() {
+  const bodies = systems.flatMap(s => s.bodies);
+
+  const stats = [
+    [1, "Region"],
+    [systems.length, "Systems"],
+    [bodies.length, "Celestial Bodies"],
+    [bodies.filter(b => b.kind === "Planet").length, "Planets"],
+    [bodies.filter(b => b.kind === "Moon").length, "Moons"],
+    [bases.length, "Public Bases"]
+  ];
+
+  document.getElementById("statistics").innerHTML =
+    stats.map(s =>
+      `<div class="stat">
+        <strong>${s[0]}</strong>${s[1]}
+      </div>`
+    ).join("");
+}
+
+function renderSystems() {
+  const query =
+    document.getElementById("search")
+    .value.toLowerCase().trim();
+
+  const matches = systems.filter(system =>
+    JSON.stringify(system).toLowerCase().includes(query)
+  );
+
+  document.getElementById("systemRegistry").innerHTML =
+    matches.length ? matches.map(system => `
+      <div class="panel">
+        <h3>${system.name}</h3>
+
+        <p class="${system.star.toLowerCase()}">
+          ${system.star} Star System
+        </p>
+
+        <p>
+          ${system.galaxy} Galaxy<br>
+          Region: ${system.region}<br>
+          Species: ${system.species}<br>
+          Economy: ${system.economy}<br>
+          Conflict: ${system.conflict}
+        </p>
+
+        <p class="address">${system.address}</p>
+
+        <button onclick="copyText('${system.address}')">
+          Copy coordinates
+        </button>
+
+        <p>${system.bodies.length} celestial bodies</p>
+
+        ${system.bodies.map(body => `
+          <details>
+            <summary>${body.name}</summary>
+            <p>
+              Type: ${body.type}<br>
+              Resources: ${body.resources}<br>
+              Sentinels: ${body.sentinels}
+            </p>
+
+            ${body.weather ?
+              `<p>Weather: ${body.weather}</p>` : ""}
+
+            ${body.hazard ?
+              `<p class="warning">${body.hazard}</p>` : ""}
+
+            ${body.base ?
+              `<p class="green">Base: ${body.base}</p>` : ""}
+
+            ${body.portal ?
+              `<p class="address">${body.portal}</p>
+               <button onclick="copyText('${body.portal}')">
+                 Copy portal address
+               </button>` : ""}
+          </details>
+        `).join("")}
+      </div>
+    `).join("") : "<p>No matching public records.</p>";
+}
+
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    alert("Copied: " + value);
+  } catch {
+    prompt("Copy this address:", value);
+  }
+}
+
+function downloadDatabase() {
+  const database = {
+    title: "Kingdom Seekers Galactic Atlas",
+    version: "0.4",
+    edition: "Public",
+    systems: systems,
+    bases: bases,
+    landmarks: landmarks
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(database, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Kingdom-Seekers-Public-Atlas.json";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+renderStatistics();
+renderSystems();
+
+</script>
+
+</body>
+</html>
