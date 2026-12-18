@@ -164,18 +164,17 @@ footer {
 .system-catalogue { margin: 20px 0 4px; }
 .catalogue-map { display:block; width:100%; height:auto; background:#0c1425; border:1px solid #344c72; border-radius:12px; }
 .catalogue-map .planet-node { cursor:pointer; outline:none; }
-.catalogue-map .selection-ring { opacity:0; transition:opacity .15s; }
-.catalogue-map .planet-node.is-selected .selection-ring,
-.catalogue-map .planet-node:hover .selection-ring,
-.catalogue-map .planet-node:focus-visible .selection-ring { opacity:1; }
-.catalogue-map .planet-node.is-selected .planet-label { fill:#ffc48a; font-weight:bold; }
-.catalogue-map .planet-label { fill:#e4ecff; font-size:12px; text-anchor:middle; pointer-events:none; }
+.catalogue-map .planet-label { fill:#c4cfe3; font-size:12px; text-anchor:middle; pointer-events:none; transition:fill .15s; }
+.catalogue-map .planet-node.is-selected .planet-label { fill:#ffffff; font-weight:bold; }
+.catalogue-map .planet-node:hover .planet-label { fill:#ffffff; }
+.catalogue-map .planet-node:focus-visible .planet-label { fill:#ffffff; text-decoration:underline; }
 .catalogue-caption { font-size:13px; color:var(--muted); margin:8px 0 14px; }
 .planet-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .planet-controls button { min-height:44px; text-align:center; overflow-wrap:anywhere; }
-.planet-controls button[aria-pressed="true"] { border-color:var(--orange); background:#28394f; color:#ffd0a4; box-shadow:inset 0 0 0 1px var(--orange); }
+.planet-controls button[aria-pressed="true"] { border-color:#91b5e3; background:#253753; color:#ffffff; box-shadow:inset 0 0 0 1px #91b5e3; }
 .planet-controls button:hover { border-color:#a9b9d9; }
-.planet-controls button:focus-visible, .catalogue-map .planet-node:focus-visible { outline:2px solid #f6b36b; outline-offset:3px; }
+.planet-controls button:focus-visible { outline:2px solid #a9d1ff; outline-offset:3px; }
+.catalogue-map .planet-node:focus-visible { outline:none; }
 .planet-detail { margin-top:16px; border-top:1px solid #344c72; padding-top:12px; }
 .planet-detail h4 { font-size:19px; margin:0 0 2px; color:var(--orange); }
 .planet-detail p { margin:10px 0; }
@@ -187,7 +186,7 @@ footer {
   .system-catalogue { margin-left:-8px; margin-right:-8px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .catalogue-map .selection-ring { transition:none; }
+  .catalogue-map .planet-label { transition:none; }
 }
 
 </style>
@@ -377,7 +376,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.6.1 — Public Edition<br>
+  Galactic Atlas v0.6.2 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -849,29 +848,52 @@ const catalogueSelection = new Map();
 function escapeMarkup(value) {
   return String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+/* Atmosphere artwork: illuminated limb and diffuse scattering, not a measured gas composition. */
+function planetAtmosphere(body,p,id) {
+  // Lifeless/airless bodies deliberately have no atmospheric glow.
+  if(/dead|lifeless|barren/i.test(body.type)) return "";
+  const biome=biomePortrait(body,p);
+  if(!biome.clouds) return "";
+  let color=biome.sky, strength=.76, extent=1.15;
+  if(/glacial|icebound|frozen/i.test(body.type)) {color="#83caff";strength=.90;extent=1.14;}
+  else if(/rainy|lush|bountiful/i.test(body.type)) {color="#76d5f5";strength=.94;extent=1.19;}
+  else if(/supercritical|radioactive/i.test(body.type)) {color="#f3a0ce";strength=.94;extent=1.24;}
+  else if(/toxic|blighted/i.test(body.type)) {color="#d6e69a";strength=.82;extent=1.20;}
+  else if(/charred|torrid|hot/i.test(body.type)) {color="#ffd09c";strength=.62;extent=1.12;}
+  else if(/anomaly|redacted/i.test(body.type)) {color="#b5a2f8";strength=.66;extent=1.17;}
+  const r=p.r*extent, limb=1/extent;
+  const pct=t=> (100*Math.max(0,Math.min(1,t))).toFixed(2)+"%";
+  const stop=(offset,c,o)=>'<stop offset="'+pct(offset)+'" stop-color="'+c+'" stop-opacity="'+o.toFixed(3)+'"/>';
+  const gradient='<radialGradient id="'+id+'-air" gradientUnits="userSpaceOnUse" cx="'+p.x+'" cy="'+p.y+'" r="'+r+'">'+
+    stop(0,color,0)+stop(limb-.13,color,0)+stop(limb-.065,color,.10*strength)+stop(limb-.025,color,.28*strength)+
+    stop(limb-.008,color,.64*strength)+stop(limb,color,.82*strength)+stop(limb+.015,color,.46*strength)+
+    stop(limb+.045,color,.19*strength)+stop(Math.min(.985,limb+.085),color,.043*strength)+stop(1,color,0)+'</radialGradient>';
+  const light='<linearGradient id="'+id+'-sunlit" x1="6%" y1="4%" x2="91%" y2="92%"><stop offset="0%" stop-color="white" stop-opacity="1"/><stop offset="35%" stop-color="white" stop-opacity=".9"/><stop offset="63%" stop-color="white" stop-opacity=".36"/><stop offset="100%" stop-color="white" stop-opacity=".02"/></linearGradient>';
+  const mask='<mask id="'+id+'-air-mask" maskUnits="userSpaceOnUse" x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+(r*2)+'" height="'+(r*2)+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="url(#'+id+'-sunlit)"/></mask>';
+  return '<g pointer-events="none" class="planet-atmosphere"><defs>'+gradient+light+mask+'</defs><circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="url(#'+id+'-air)" mask="url(#'+id+'-air-mask)"/></g>';
+}
+
 function renderCatalogue(system) {
   const key=systems.indexOf(system);
   const selected=catalogueSelection.get(key) ?? 0;
   const starfield=Array.from({length:105},(_,i)=>{
-    const x=(i*173.19+13)%600,y=(i*113.63+17)%400;
+    const seed=bodySeed(system.name),x=lattice(i,13,3,seed)*600,y=lattice(i,29,8,seed)*400;
     return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%11===0?1.45:.65)+'" fill="#d5e1ff" opacity="'+(i%11===0?.52:.28)+'"/>';
   }).join("");
   const nodes=system.bodies.map((body,i)=>{
     const p=planetAppearance(system,body,i);
     const id="ks-"+key+"-"+i;
     const portrait=planetPortrait(body,p,system.name);
-    const atmosphere=biomePortrait(body,p);
-    const halo=atmosphere.clouds>0?'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(p.r+1.4)+'" fill="none" stroke="'+atmosphere.sky+'" stroke-width="1.9" opacity=".46"/>':"";
+    const air=planetAtmosphere(body,p,id);
     return '<g class="planet-node '+(i===selected?'is-selected':'')+'" data-planet="'+i+'" role="button" tabindex="0" aria-pressed="'+(i===selected)+'" aria-label="'+escapeMarkup(body.name)+' — '+escapeMarkup(body.kind)+'">'+
       '<defs><radialGradient id="'+id+'-surface" cx="30%" cy="24%" r="82%"><stop offset="0%" stop-color="'+p.light+'"/><stop offset="62%" stop-color="'+p.dark+'"/><stop offset="100%" stop-color="#101522"/></radialGradient><clipPath id="'+id+'-clip"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'"/></clipPath></defs>'+
-      '<circle class="selection-ring" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.r+8)+'" fill="none" stroke="#EA9747" stroke-width="2.5"/>'+
-      planetRings(p,id,false)+halo+'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="url(#'+id+'-surface)"/>'+(portrait?'<image x="'+(p.x-p.r)+'" y="'+(p.y-p.r)+'" width="'+(p.r*2)+'" height="'+(p.r*2)+'" href="'+portrait+'" clip-path="url(#'+id+'-clip)" pointer-events="none"/>':"")+planetRings(p,id,true)+
+      planetRings(p,id,false)+'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="url(#'+id+'-surface)"/>'+(portrait?'<image x="'+(p.x-p.r)+'" y="'+(p.y-p.r)+'" width="'+(p.r*2)+'" height="'+(p.r*2)+'" href="'+portrait+'" clip-path="url(#'+id+'-clip)" pointer-events="none"/>':"")+air+planetRings(p,id,true)+
       '<text class="planet-label" x="'+p.x+'" y="'+(p.y+p.r+18)+'">'+escapeMarkup(body.name)+'</text>'+
       '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(p.r+9,24)+'" fill="transparent"/></g>';
   }).join("");
   const buttons=system.bodies.map((b,i)=>'<button type="button" data-planet="'+i+'" aria-pressed="'+(i===selected)+'">'+escapeMarkup(b.name)+'</button>').join("");
   return '<div class="system-catalogue" data-system="'+key+'"><svg class="catalogue-map" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+escapeMarkup(system.name)+' interactive planetary catalogue"><rect width="600" height="400" rx="12" fill="#0c1425"/>'+starfield+nodes+'</svg>'+
-    '<p class="catalogue-caption">Select a planet or moon to inspect its survey. Original biome-inspired planet illustrations; surface geography, positions and sizes are schematic.</p>'+
+    '<p class="catalogue-caption">Select a planet or moon to inspect its survey. Original biome-inspired planet and atmosphere illustrations; geography, positions and sizes are schematic.</p>'+
     '<div class="planet-controls" role="group" aria-label="Select a celestial body">'+buttons+'</div>'+
     '<div class="planet-detail" id="planet-detail-'+key+'" aria-live="polite">'+renderPlanetDetail(system.bodies[selected])+'</div></div>';
 }
@@ -955,7 +977,7 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.6.1",
+    version: "0.6.2",
     edition: "Public",
     systems: systems,
     bases: bases,
