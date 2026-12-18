@@ -168,10 +168,13 @@ footer {
 .catalogue-map .planet-node:hover .planet-selection-glow,
 .catalogue-map .planet-node:focus-visible .planet-selection-glow { opacity:.42; }
 .catalogue-map .planet-node.is-selected .planet-selection-glow { opacity:1; }
-.catalogue-map .planet-label { fill:#c4cfe3; font-size:12px; text-anchor:middle; pointer-events:none; transition:fill .15s; }
-.catalogue-map .planet-node.is-selected .planet-label { fill:#ffffff; font-weight:bold; }
-.catalogue-map .planet-node:hover .planet-label { fill:#ffffff; }
-.catalogue-map .planet-node:focus-visible .planet-label { fill:#ffffff; text-decoration:underline; }
+.catalogue-map .planet-label { font:700 12px Arial,sans-serif; fill:white; text-anchor:middle; opacity:.80; transition:opacity .16s ease; }
+.catalogue-map .planet-label rect { fill:#374984; stroke:#8199db; stroke-opacity:.45; stroke-width:.65; }
+.catalogue-map .is-selected .planet-label rect { fill:#23637e; stroke:#8ad7eb; }
+.catalogue-map .planet-node:hover .planet-label,
+.catalogue-map .planet-node:focus-visible .planet-label { opacity:1; }
+.catalogue-map .planet-node:focus-visible .planet-label rect { stroke:white; stroke-opacity:1; stroke-width:1.3; }
+@media (hover:none) { .catalogue-map .is-selected .planet-label { opacity:1; } }
 .catalogue-caption { font-size:13px; color:var(--muted); margin:8px 0 14px; }
 .planet-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .planet-controls button { min-height:44px; text-align:center; overflow-wrap:anywhere; }
@@ -907,6 +910,14 @@ function catalogueStarfield(system) {
   return '<g class="catalogue-starfield" aria-hidden="true" pointer-events="none">'+stars+'</g>';
 }
 
+const tagMeasure = document.createElement("canvas").getContext("2d");
+if(tagMeasure) tagMeasure.font="bold 100px Arial";
+function mapNameTag(body,p) {
+  const w=(tagMeasure ? tagMeasure.measureText(body.name).width/100 : body.name.length*.65)+1.16;
+  const x=Math.min(p.x+p.r*(body.name==="Lominsbo XVIII" ? .12:.66),592-w*7.5);
+  const y=p.y+p.r+10;
+  return '<g class="planet-label" transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'em" y="-.76em" width="'+w+'em" height="1.52em" rx=".42em"/><text y=".34em">'+escapeMarkup(body.name)+'</text></g>';
+}
 function renderCatalogue(system) {
   const key=systems.indexOf(system);
   const selected=catalogueSelection.get(key) ?? 0;
@@ -920,7 +931,7 @@ function renderCatalogue(system) {
     return '<g class="planet-node '+(i===selected?'is-selected':'')+'" data-planet="'+i+'" role="button" tabindex="0" aria-pressed="'+(i===selected)+'" aria-label="'+escapeMarkup(body.name)+' — '+escapeMarkup(body.kind)+'">'+
       '<defs><radialGradient id="'+id+'-surface" cx="30%" cy="24%" r="82%"><stop offset="0%" stop-color="'+p.light+'"/><stop offset="62%" stop-color="'+p.dark+'"/><stop offset="100%" stop-color="#101522"/></radialGradient><clipPath id="'+id+'-clip"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'"/></clipPath></defs>'+
       selectionGlow+planetRings(p,id,false)+'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="url(#'+id+'-surface)"/>'+(portrait?'<image x="'+(p.x-p.r)+'" y="'+(p.y-p.r)+'" width="'+(p.r*2)+'" height="'+(p.r*2)+'" href="'+portrait+'" clip-path="url(#'+id+'-clip)" pointer-events="none"/>':"")+air+planetRings(p,id,true)+
-      '<text class="planet-label" x="'+p.x+'" y="'+(p.y+p.r+18)+'">'+escapeMarkup(body.name)+'</text>'+
+      mapNameTag(body,p)+
       '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(p.r+9,24)+'" fill="transparent"/></g>';
   }).join("");
   const buttons=system.bodies.map((b,i)=>'<button type="button" data-planet="'+i+'" aria-pressed="'+(i===selected)+'">'+escapeMarkup(b.name)+'</button>').join("");
