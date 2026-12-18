@@ -348,7 +348,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.4 — Public Edition<br>
+  Galactic Atlas v0.5 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -456,6 +456,115 @@ const systems = [
         sentinels: "High activity"
       }
     ]
+  },
+  {
+    "name": "Riashio",
+    "galaxy": "Maupenzhay",
+    "region": "Espodiwe Cloud (provisional)",
+    "address": "0BA1:007E:0584:00B8",
+    "star": "Yellow",
+    "stellarClass": "F1pf (earlier galactic map)",
+    "species": "Gek",
+    "economy": "Construction — Black Market",
+    "conflict": "Pirate Controlled",
+    "discovery": "Discovered by MadOne83_ on 9 December 2026; surveyed on 18 December 2026 during the Rare Produce delivery mission.",
+    "summary": "4 planets / 2 moons, confirmed in Discoveries. The visor lists Construction; an earlier map listed Manufacturing. Water present.",
+    "portalSuffix": "0B8FFD853A2",
+    "navigationNote": "Signal booster JERO:0BA1:007E:0584:00B8 and photographed portal glyph suffix cross-match in both directions. Distance from Kokaya-Dodels: 106 ly (map measurement, not a verified flown route).",
+    "bodies": [
+      {
+        "name": "Odnesotan Danon",
+        "type": "Supercritical Planet",
+        "kind": "Planet",
+        "resources": "Gamma Root, Activated Copper, Uranium, Sodium, Storm Crystals",
+        "sentinels": "Sparse",
+        "weather": "Planet-wide radiation storms; radioactive supercells",
+        "hazard": "Vile Brood detected; Abyssal Horror sighting; extreme water radiation; 30.4 Rad during a storm.",
+        "fauna": "Rich",
+        "flora": "Ordinary",
+        "resourceAbundance": "Numerous",
+        "note": "Ringed radioactive world with a red ocean, rich aquatic life, and confirmed electrically active Storm Crystals. Calm observations: 9.6–9.7 Rad; temperatures observed 14.3–16.9°C. Storm Crystal abundance and exact cluster location are not recorded.",
+        "provisionalPortal": "60B8FFD853A2",
+        "portalNote": "System suffix verified; planet index 6 inferred from the photograph and pending direct confirmation. Not a verified navigation address.",
+        "observations": [
+          {
+            "name": "Unidentified crashed freighter vicinity",
+            "coordinates": "+16.95, +104.31",
+            "note": "Observer position; wreck was 58.1u away. Exact wreck centre not measured."
+          },
+          {
+            "name": "Abyssal Horror vicinity",
+            "coordinates": "+16.78, +104.45",
+            "note": "Observer position; nearby Ruksutovite mineral scan: salt and sodium."
+          },
+          {
+            "name": "Radiation storm survey",
+            "coordinates": "+14.75, +105.58",
+            "note": "30.4 Rad observed; critical exposure countdown 1:15."
+          },
+          {
+            "name": "Red ocean survey",
+            "coordinates": "+10.59, +107.53",
+            "note": "Fishing skiff, aquatic fauna, 9.6–9.7 Rad in calm conditions. Ocean depth not established."
+          },
+          {
+            "name": "Approaching radioactive supercell",
+            "coordinates": "+9.63, +108.10",
+            "note": "12.3 Rad observed."
+          },
+          {
+            "name": "Extreme water radiation",
+            "coordinates": "+9.39, +108.28",
+            "note": "20.0 Rad observed; separate water radiation warning 9.30 Sv."
+          },
+          {
+            "name": "Storm Crystal deposit",
+            "coordinates": null,
+            "note": "Glowing, electrically active crystals photographed 18 December 2026. Exact cluster coordinates and yield pending."
+          }
+        ]
+      },
+      {
+        "name": "Renha",
+        "type": "Survey pending",
+        "kind": "Planet",
+        "resources": "Pending confirmation",
+        "sentinels": "Pending confirmation",
+        "note": "Name confirmed in the Discoveries menu; planet classification inferred from the diagram. Biome, resources and portal index pending."
+      },
+      {
+        "name": "Kofordalew Resh",
+        "type": "Survey pending",
+        "kind": "Moon",
+        "resources": "Pending confirmation",
+        "sentinels": "Pending confirmation",
+        "note": "Name confirmed in the Discoveries menu; moon classification inferred from the diagram. Biome, resources and portal index pending."
+      },
+      {
+        "name": "Cidr Omega",
+        "type": "Survey pending",
+        "kind": "Moon",
+        "resources": "Pending confirmation",
+        "sentinels": "Pending confirmation",
+        "note": "Name confirmed in the Discoveries menu; moon classification inferred from the diagram. Biome, resources and portal index pending."
+      },
+      {
+        "name": "Rima 35/U3",
+        "type": "Survey pending",
+        "kind": "Planet",
+        "resources": "Pending confirmation",
+        "sentinels": "Pending confirmation",
+        "note": "Name confirmed in the Discoveries menu; planet classification inferred from the diagram. Biome, resources and portal index pending."
+      },
+      {
+        "name": "Lominsbo XVIII",
+        "type": "Survey pending",
+        "kind": "Planet",
+        "resources": "Pending confirmation",
+        "sentinels": "Pending confirmation",
+        "note": "Name confirmed in the Discoveries menu; planet classification inferred from the diagram. Biome, resources and portal index pending."
+      }
+    ]
   }
 ];
 
@@ -536,7 +645,11 @@ function renderSystems() {
           Species: ${system.species}<br>
           Economy: ${system.economy}<br>
           Conflict: ${system.conflict}
+          ${system.stellarClass ? `<br>Stellar class: ${system.stellarClass}` : ""}
         </p>
+
+        ${system.discovery ? `<p class="muted">${system.discovery}</p>` : ""}
+        ${system.summary ? `<p>${system.summary}</p>` : ""}
 
         <p class="address">${system.address}</p>
 
@@ -544,6 +657,8 @@ function renderSystems() {
           Copy coordinates
         </button>
 
+        ${system.portalSuffix ? `<p>Verified system portal suffix (planet index not included): <span class="address">${system.portalSuffix}</span></p>` : ""}
+        ${system.navigationNote ? `<p class="muted">${system.navigationNote}</p>` : ""}
         <p>${system.bodies.length} celestial bodies</p>
 
         ${system.bodies.map(body => `
@@ -553,7 +668,14 @@ function renderSystems() {
               Type: ${body.type}<br>
               Resources: ${body.resources}<br>
               Sentinels: ${body.sentinels}
+              ${body.fauna ? `<br>Fauna: ${body.fauna}` : ""}
+              ${body.flora ? `<br>Flora: ${body.flora}` : ""}
+              ${body.resourceAbundance ? `<br>Resource abundance: ${body.resourceAbundance}` : ""}
             </p>
+
+            ${body.note ? `<p>${body.note}</p>` : ""}
+            ${body.provisionalPortal ? `<p class="warning">Provisional portal: <span class="address">${body.provisionalPortal}</span><br>${body.portalNote}</p>` : ""}
+            ${body.observations ? `<h4>Field observations</h4><ul>${body.observations.map(o => `<li><strong>${o.name}</strong>${o.coordinates ? ` — <span class="address">${o.coordinates}</span>` : ""}<br>${o.note}</li>`).join("")}</ul>` : ""}
 
             ${body.weather ?
               `<p>Weather: ${body.weather}</p>` : ""}
@@ -587,7 +709,7 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.4",
+    version: "0.5",
     edition: "Public",
     systems: systems,
     bases: bases,
