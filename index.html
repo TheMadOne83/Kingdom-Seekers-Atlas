@@ -199,6 +199,18 @@ footer {
   .catalogue-map .planet-label, .catalogue-map .planet-selection-glow { transition:none; }
 }
 
+
+#skyChart{position:relative;height:clamp(350px,46vw,470px);overflow:hidden;border:1px solid #35486a;border-radius:14px;background:radial-gradient(ellipse at 72% 52%,#81343166,transparent 49%),radial-gradient(ellipse at 19% 30%,#21367788,transparent 59%),#080f21}
+#skyChart svg{position:absolute;width:100%;height:100%}
+#skyChart button{position:absolute;transform:translate(-50%,-50%);padding:0;margin:0;width:46px;height:46px;background:transparent;border:1px solid transparent;border-radius:50%;color:var(--star)}
+#skyChart button:before{content:"";display:block;margin:auto;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 0 5px 2px currentColor,0 0 24px 9px currentColor}
+#skyChart button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:currentColor}
+#skyChart span{position:absolute;top:115%;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold clamp(12px,1.7vw,17px) Arial;color:white;background:#172747dc;padding:5px 8px;border-radius:6px}
+#skyChart [aria-pressed=true] span{background:#176175}
+#skyChart small{display:block;color:#cee6fe;font:12px monospace;margin-top:3px}
+#skyChart b{position:absolute;transform:translate(-50%,-50%);background:#0c1529;padding:2px 5px;border-radius:4px;font:13px monospace}
+#regional article h3{margin-top:0}
+#regional summary{cursor:pointer;color:#94e5ff}
 </style>
 </head>
 
@@ -213,6 +225,7 @@ footer {
 <nav>
   <a href="#headquarters">Headquarters</a>
   <a href="#systems">Star Systems</a>
+  <a href="#regional">Euclid Map</a>
   <a href="#bases">Bases</a>
   <a href="#landmarks">Landmarks</a>
   <a href="#protocol">Protocol</a>
@@ -263,6 +276,14 @@ footer {
          oninput="renderSystems()">
 
   <div id="systemRegistry"></div>
+</section>
+
+<section id="regional">
+  <h2>Euclid regional map · Aushunta III</h2>
+  <p>Select a star to inspect its survey. Aushunta III is the starting point for this chart.</p>
+  <div id="skyChart" role="group" aria-label="Euclid system distances"></div>
+  <p class="muted">The solid line marks the 115 LY reading between Aushunta III and Drografir. Dashed lines assume Drografir as the measuring point. Positions and directions are schematic. Portal glyphs and signal booster coordinates are pending.</p>
+  <article class="panel" id="starSurvey" aria-live="polite"></article>
 </section>
 
 <section id="bases">
@@ -386,7 +407,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.6.3 — Public Edition<br>
+  Galactic Atlas v0.7.0 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -648,7 +669,7 @@ function renderStatistics() {
   const bodies = systems.flatMap(s => s.bodies);
 
   const stats = [
-    [1, "Region"],
+    [1, "Capital Region"],
     [systems.length, "Systems"],
     [bodies.length, "Celestial Bodies"],
     [bodies.filter(b => b.kind === "Planet").length, "Planets"],
@@ -1023,9 +1044,10 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.6.3",
+    version: "0.7.0",
     edition: "Public",
     systems: systems,
+    regionalSurvey,
     bases: bases,
     landmarks: landmarks
   };
@@ -1047,6 +1069,35 @@ function downloadDatabase() {
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+
+const regionalSurvey={
+ galaxy:"Euclid",origin:"Aushunta III",distanceReference:"Drografir",coordinatesVerified:false,
+ systems:[
+ {name:"Aushunta III",role:"Survey origin",ly:115,profile:"F9pf · Water · Korvax · Manufacturing · Comfortable · Peaceful (1)",note:"The galaxy map shows this target across the regional boundary from Drografir. Sell +79.7% · Buy −27.7%. The Sea of Isishop region spelling and planetary inventory await confirmation."},
+ {name:"Drografir",role:"Mission system",ly:0,profile:"G3f · Water · Gek · Mining · Balanced · Medium (2)",note:"The map places Drografir in the Esdalha Adjunct (spelling provisional). The arrival banner lists the Galactic Hub Alliance and a distance of 745,295 LY from the Euclid core. DesignationG discovered this system of four planets and two moons. The underwater construction mission points to Asleyuw L24, where the survey lists Chorec-Prot Base and 17 other bases.",bodies:[
+ ["Asleyuw L24","Grassy planet · Star Bulb, Activated Copper, Paraffinium, Magnetized Ferrite · High Sentinel activity · Vord Loldemort"],
+ ["Secyt","Rattling moon · Copper, Gold, Salt · High Sentinel activity · MadOne83_"],
+ ["Ulch","High temperature moon · Solanium, Copper, Phosphorus, Magnetized Ferrite · High Sentinel activity · MadOne83_"],
+ ["Kansheli","Toxic planet · Fungal Mold, Copper, Ammonia, Salt · High Sentinel activity · MadOne83_"],
+ ["Waukeenl X34","Ringed high radio source planet · Gamma Root, Salvageable Scrap, Copper, Uranium, Magnetized Ferrite · MadOne83_"],
+ ["Cord","Planet · Resource survey pending"]]},
+ {name:"Ifilmi-Eelu VI",role:"118 LY",ly:118,provisionalReference:true,profile:"G5 · Water · Vy’keen · Mercantile · Adequate · Formidable (3)",note:"A purple spiral appears beside this target. System spelling and distance reference await confirmation."},
+ {name:"Nokingar V",role:"131 LY",ly:131,provisionalReference:true,profile:"Water · Vy’keen · Manufacturing · Adequate · Trivial (1)",note:"The map shows a second manufacturing system with low conflict. Distance reference awaits confirmation."}
+ ]};
+function selectSurvey(i){
+ const system=regionalSurvey.systems[i];
+ document.querySelectorAll("#skyChart button").forEach((button,j)=>button.setAttribute("aria-pressed",String(i===j)));
+ document.getElementById("starSurvey").innerHTML='<h3>'+system.name+'</h3><strong>'+system.profile+'</strong><p>'+system.note+'</p>'+
+ (system.bodies?'<details><summary>Explore four planets and two moons</summary>'+system.bodies.map(([name,info])=>'<p><strong>'+name+'</strong><br>'+info+'</p>').join("")+'</details>':"");
+}
+function drawSurvey(){
+ const points=[[80,44,"#ffa862"],[39,44,"#87dfff"],[22,11,"#c09efe"],[22,74,"#fed28a"]];
+ document.getElementById("skyChart").innerHTML='<svg aria-hidden="true" viewBox="0 0 600 400" preserveAspectRatio="none">'+catalogueStarfield(regionalSurvey.systems[0])+'<path d="M234 176H480" stroke="#ffc089" fill="none"/><path d="M132 44L234 176L132 296" stroke="#91addc" stroke-dasharray="4 5" fill="none"/></svg><b style="left:59.5%;top:44%">115 LY</b>'+
+ regionalSurvey.systems.map((s,i)=>'<button type="button" style="left:'+points[i][0]+'%;top:'+points[i][1]+'%;--star:'+points[i][2]+'" onclick="selectSurvey('+i+')" aria-controls="starSurvey"><span>'+s.name+'<small>'+s.role+'</small></span></button>').join("");
+ selectSurvey(0);
+}
+drawSurvey();
 
 renderStatistics();
 renderSystems();
