@@ -168,11 +168,14 @@ footer {
 .catalogue-map .planet-node:hover .planet-selection-glow,
 .catalogue-map .planet-node:focus-visible .planet-selection-glow { opacity:.42; }
 .catalogue-map .planet-node.is-selected .planet-selection-glow { opacity:1; }
-.catalogue-map .planet-label { font:700 12px Arial,sans-serif; fill:white; text-anchor:middle; opacity:.80; transition:opacity .16s ease; }
+.catalogue-map .planet-label { font:700 12px Arial,sans-serif; fill:white; text-anchor:middle; opacity:.80; transition:opacity .32s ease-out; }
+@media (hover:hover) and (pointer:fine) {
+  .catalogue-map .planet-label { opacity:.42; }
+}
 .catalogue-map .planet-label rect { fill:#374984; stroke:#8199db; stroke-opacity:.45; stroke-width:.65; }
 .catalogue-map .is-selected .planet-label rect { fill:#23637e; stroke:#8ad7eb; }
 .catalogue-map .planet-node:hover .planet-label,
-.catalogue-map .planet-node:focus-visible .planet-label { opacity:1; }
+.catalogue-map .planet-node:focus-visible .planet-label { opacity:1; transition-duration:.13s; }
 .catalogue-map .planet-node:focus-visible .planet-label rect { stroke:white; stroke-opacity:1; stroke-width:1.3; }
 @media (hover:none) { .catalogue-map .is-selected .planet-label { opacity:1; } }
 .catalogue-caption { font-size:13px; color:var(--muted); margin:8px 0 14px; }
