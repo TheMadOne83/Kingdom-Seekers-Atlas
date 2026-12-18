@@ -224,22 +224,53 @@ footer {
 #origin-story .muted{font-size:14px}
 #origin-story:target{border-color:#ea9747}
 @media(max-width:760px){#origin-story{grid-template-columns:1fr}}
+
+.story-emblem {
+  display:inline-block;
+  vertical-align:middle;
+  border-radius:50%;
+  box-shadow:0 0 14px #4169e14d;
+}
+.story-emblem img { display:block }
+nav .story-tab {
+  color:#ffe1b7;
+  border-color:#ea97478c;
+  background:linear-gradient(115deg,#4169e124,transparent) #192948;
+  box-shadow:0 0 9px #4169e133;
+}
+.story-emblem, nav .story-tab {
+  transition:box-shadow .52s ease-out, color .52s ease-out, border-color .52s ease-out;
+}
+.story-emblem:is(:hover,:focus-visible,:active) {
+  box-shadow:0 0 9px #ea9747bb,0 0 26px #447cffd9,0 0 48px #4169e180;
+  transition-duration:.25s;
+}
+nav .story-tab:is(:hover,:focus-visible,:active) {
+  color:#fff5e6;
+  border-color:var(--orange);
+  box-shadow:inset 0 0 13px #4169e15c,0 0 7px #ea974782,0 0 19px #4169e1aa;
+  transition-duration:.25s;
+}
+.story-emblem:focus-visible, nav .story-tab:focus-visible {outline:2px solid white;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.story-emblem,nav .story-tab{transition:none}}
 </style>
 </head>
 
 <body>
 
 <header>
+  <a class="story-emblem" href="#origin-story" aria-label="Kingdom Seekers — Origin Story">
   <img class="emblem"
        src="IMG_3283.png"
        alt="Kingdom Seekers Official Emblem">
+  </a>
 </header>
 
 <nav>
   <a href="#headquarters">Headquarters</a>
   <a href="#systems">Star Systems</a>
   <a href="#regional">Euclid Map</a>
-  <a href="#origin-story">Origin Story</a>
+  <a class="story-tab" href="#origin-story">Origin Story</a>
   <a href="captains-log-001.html">KS Times</a>
   <a href="#bases">Bases</a>
   <a href="#landmarks">Landmarks</a>
@@ -441,7 +472,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.7.2 — Public Edition<br>
+  Galactic Atlas v0.7.3 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -1078,7 +1109,7 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.7.2",
+    version: "0.7.3",
     edition: "Public",
     systems: systems,
     regionalSurvey,
