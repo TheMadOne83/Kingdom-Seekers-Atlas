@@ -226,6 +226,7 @@ footer {
   <a href="#headquarters">Headquarters</a>
   <a href="#systems">Star Systems</a>
   <a href="#regional">Euclid Map</a>
+  <a href="captains-log-001.html">KS Times</a>
   <a href="#bases">Bases</a>
   <a href="#landmarks">Landmarks</a>
   <a href="#protocol">Protocol</a>
@@ -407,7 +408,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.7.0 — Public Edition<br>
+  Galactic Atlas v0.7.1 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -1044,7 +1045,7 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.7.0",
+    version: "0.7.1",
     edition: "Public",
     systems: systems,
     regionalSurvey,
@@ -1075,8 +1076,8 @@ const regionalSurvey={
  galaxy:"Euclid",origin:"Aushunta III",distanceReference:"Drografir",coordinatesVerified:false,
  systems:[
  {name:"Aushunta III",role:"Survey origin",ly:115,profile:"F9pf · Water · Korvax · Manufacturing · Comfortable · Peaceful (1)",note:"The galaxy map shows this target across the regional boundary from Drografir. Sell +79.7% · Buy −27.7%. The Sea of Isishop region spelling and planetary inventory await confirmation."},
- {name:"Drografir",role:"Mission system",ly:0,profile:"G3f · Water · Gek · Mining · Balanced · Medium (2)",note:"The map places Drografir in the Esdalha Adjunct (spelling provisional). The arrival banner lists the Galactic Hub Alliance and a distance of 745,295 LY from the Euclid core. DesignationG discovered this system of four planets and two moons. The underwater construction mission points to Asleyuw L24, where the survey lists Chorec-Prot Base and 17 other bases.",bodies:[
- ["Asleyuw L24","Grassy planet · Star Bulb, Activated Copper, Paraffinium, Magnetized Ferrite · High Sentinel activity · Vord Loldemort"],
+ {name:"Drografir",role:"Mission system",ly:0,profile:"G3f · Water · Gek · Mining · Balanced · Medium (2)",note:"The map places Drografir in the Esdalha Adjunct (spelling provisional). The arrival banner lists the Galactic Hub Alliance and a distance of 745,295 LY from the Euclid core. DesignationG discovered this system of four planets and two moons. The underwater construction mission points to Asleyuw L24, where the survey lists Chorec-Prot Base and 17 other bases.",log:{title:"Beneath the Burning Sea",url:"captains-log-001.html",origin:"−44.77, +148.20"},bodies:[
+ ["Asleyuw L24","Grassy planet · Torrential Heat · 154.7°C observed · Average resources · Generous flora · High fauna (11 species) · Star Bulb, Activated Copper, Paraffinium, Magnetized Ferrite · Frequent Sentinels · Vord Loldemort"],
  ["Secyt","Rattling moon · Copper, Gold, Salt · High Sentinel activity · MadOne83_"],
  ["Ulch","High temperature moon · Solanium, Copper, Phosphorus, Magnetized Ferrite · High Sentinel activity · MadOne83_"],
  ["Kansheli","Toxic planet · Fungal Mold, Copper, Ammonia, Salt · High Sentinel activity · MadOne83_"],
@@ -1089,13 +1090,14 @@ function selectSurvey(i){
  const system=regionalSurvey.systems[i];
  document.querySelectorAll("#skyChart button").forEach((button,j)=>button.setAttribute("aria-pressed",String(i===j)));
  document.getElementById("starSurvey").innerHTML='<h3>'+system.name+'</h3><strong>'+system.profile+'</strong><p>'+system.note+'</p>'+
+ (system.log?'<h4>Communal Habitation · Asleyuw L24</h4><p>Construction origin <strong class="address">'+system.log.origin+'</strong> · Site selected. MadOne83_ plans to build upward from the seabed.</p><p><a style="color:#ffc686" href="'+system.log.url+'">The Captain’s Log 001 · '+system.log.title+' →</a></p>':"")+
  (system.bodies?'<details><summary>Explore four planets and two moons</summary>'+system.bodies.map(([name,info])=>'<p><strong>'+name+'</strong><br>'+info+'</p>').join("")+'</details>':"");
 }
 function drawSurvey(){
  const points=[[80,44,"#ffa862"],[39,44,"#87dfff"],[22,11,"#c09efe"],[22,74,"#fed28a"]];
  document.getElementById("skyChart").innerHTML='<svg aria-hidden="true" viewBox="0 0 600 400" preserveAspectRatio="none">'+catalogueStarfield(regionalSurvey.systems[0])+'<path d="M234 176H480" stroke="#ffc089" fill="none"/><path d="M132 44L234 176L132 296" stroke="#91addc" stroke-dasharray="4 5" fill="none"/></svg><b style="left:59.5%;top:44%">115 LY</b>'+
  regionalSurvey.systems.map((s,i)=>'<button type="button" style="left:'+points[i][0]+'%;top:'+points[i][1]+'%;--star:'+points[i][2]+'" onclick="selectSurvey('+i+')" aria-controls="starSurvey"><span>'+s.name+'<small>'+s.role+'</small></span></button>').join("");
- selectSurvey(0);
+ selectSurvey(typeof location!=="undefined" && new URLSearchParams(location.search).get("survey")==="drografir"?1:0);
 }
 drawSurvey();
 
