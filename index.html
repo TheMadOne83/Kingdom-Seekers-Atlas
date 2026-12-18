@@ -211,6 +211,19 @@ footer {
 #skyChart b{position:absolute;transform:translate(-50%,-50%);background:#0c1529;padding:2px 5px;border-radius:4px;font:13px monospace}
 #regional article h3{margin-top:0}
 #regional summary{cursor:pointer;color:#94e5ff}
+
+#origin-story{display:grid;grid-template-columns:1.42fr 1fr;gap:clamp(18px,3vw,36px);align-items:start;background:linear-gradient(125deg,#09121f,#15223b);padding:clamp(12px,2vw,24px);border:1px solid #344c72;border-radius:14px}
+#issue-art{display:block;aspect-ratio:2/3;width:100%;background:#09121f}
+#origin-story img{display:block;width:100%;height:auto;border-radius:5px}
+#origin-story a{color:#ffbf7d}
+#origin-story h2{font: bold clamp(30px,4vw,46px)/1.03 Georgia,serif;color:#fff0cf;margin:16px 0}
+#origin-story small{color:#ffbd79;font:bold 12px/1.6 Arial;letter-spacing:.12em}
+#origin-story h3{margin:22px 0 5px;border-top:1px solid #425570;padding-top:16px}
+#origin-story .address{display:block;margin:6px 0 12px;font: bold clamp(17px,2vw,22px) monospace}
+#origin-story button{background:#224275}
+#origin-story .muted{font-size:14px}
+#origin-story:target{border-color:#ea9747}
+@media(max-width:760px){#origin-story{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -226,6 +239,7 @@ footer {
   <a href="#headquarters">Headquarters</a>
   <a href="#systems">Star Systems</a>
   <a href="#regional">Euclid Map</a>
+  <a href="#origin-story">Origin Story</a>
   <a href="captains-log-001.html">KS Times</a>
   <a href="#bases">Bases</a>
   <a href="#landmarks">Landmarks</a>
@@ -235,6 +249,25 @@ footer {
 <main>
 
 <div class="stats" id="statistics"></div>
+
+<section id="origin-story" aria-labelledby="origin-title">
+  <a id="issue-art" href="captains-log-001.html" aria-label="Open the full comic with zoom and transcript">Read The Captain’s Log 001 ↗</a>
+  <div>
+    <small>ORIGIN STORY &nbsp; / &nbsp; THE CAPTAIN’S LOG 001</small>
+    <h2 id="origin-title">Beneath the Burning Sea</h2>
+    <p class="muted">MadOne83_ · 18 December 2026</p>
+    <p>From the deck of my fishing skiff, the waves looked like molten copper. <em>No Mercy</em> hovered just above them. My visor read 154.7°C, and the mission called this planet habitable.</p>
+    <p>I picked a spot beneath the skiff. That’s where I’ll lay the first piece of my underwater base and build up from the seabed.</p>
+    <a href="captains-log-001.html">Zoom in or read the transcript →</a>
+    <h3>Visit the dive site</h3>
+    Euclid · Drografir · <strong>Asleyuw L24</strong>
+    <code class="address">−44.77, +148.20</code>
+    <button type="button" onclick="copyText('-44.77, +148.20')">Copy surface coordinates</button>
+    <p>On Asleyuw L24, match both numbers on your visor at the ocean surface. Dive straight down to trace the final panel.</p>
+    <p class="muted">This marks the planned construction site. Light and weather vary. Portal glyphs await verification.</p>
+    <a href="#regional" onclick="selectSurvey(1)">Find Drografir on the Euclid map →</a>
+  </div>
+</section>
 
 <section id="headquarters">
   <h2>Capital Territory</h2>
@@ -408,7 +441,7 @@ footer {
   KINGDOM SEEKERS<br>
   Department of Galactic Cartography<br>
   Established by MadOne83_<br>
-  Galactic Atlas v0.7.1 — Public Edition<br>
+  Galactic Atlas v0.7.2 — Public Edition<br>
   Independent fan project · No Man's Sky
 </footer>
 
@@ -1045,7 +1078,7 @@ async function copyText(value) {
 function downloadDatabase() {
   const database = {
     title: "Kingdom Seekers Galactic Atlas",
-    version: "0.7.1",
+    version: "0.7.2",
     edition: "Public",
     systems: systems,
     regionalSurvey,
@@ -1101,6 +1134,23 @@ function drawSurvey(){
 }
 drawSurvey();
 
+async function displayIssue(){
+  const link=document.getElementById("issue-art");
+  if (!link || !link.href) return;
+  try {
+    const response=await fetch(link.href);
+    if(!response.ok) return;
+    const issue=new DOMParser().parseFromString(await response.text(),"text/html");
+    const original=issue.querySelector("figure img");
+    if(!original?.src.startsWith("data:image/webp;base64,")) return;
+    const image=new Image(1024,1536);
+    image.alt=original.alt.split(" Transcript")[0];
+    image.src=original.src;
+    await image.decode();
+    link.replaceChildren(image);
+  } catch { /* Keep the direct reader link available offline. */ }
+}
+displayIssue();
 renderStatistics();
 renderSystems();
 
